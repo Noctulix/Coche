@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="description" content="Coche — tes listes, simplement.">
+  <title>Coche</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-action="home" aria-label="Accueil">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span>
+        <span>coche<span class="brand-dot">.</span></span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-btn" data-action="search" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></button>
+        <button class="avatar-btn" data-action="settings" aria-label="Paramètres">N</button>
+      </div>
+    </header>
+
+    <main id="view" class="view" tabindex="-1"></main>
+
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-item active" data-tab="lists"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 17h6M17 14v6"/></svg><span>Listes</span></button>
+      <button class="nav-item" data-tab="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg><span>Recherche</span></button>
+      <button class="nav-item" data-tab="archive"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 11h6"/></svg><span>Archives</span></button>
+      <button class="nav-item" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.8 3.1-2.2-.5a8 8 0 0 1-1.7 1l-.5 2.2H9.6l-.5-2.2a8 8 0 0 1-1.7-1l-2.2.5-1.8-3.1 1.1-1.9A8 8 0 0 1 4.5 13l-2-1v-3l2-1a8 8 0 0 1 0-2l-1.1-2 1.8-3.1 2.2.5a8 8 0 0 1 1.7-1L9.6 0h4.8l.5 2.2a8 8 0 0 1 1.7 1l2.2-.5 1.8 3.1-1.1 2a8 8 0 0 1 0 2l2 1v3l-2 1a8 8 0 0 1-1 2.2Z" transform="translate(1 1) scale(.92)"/></svg><span>Réglages</span></button>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
