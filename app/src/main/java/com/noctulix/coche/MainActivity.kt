@@ -32,7 +32,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val Forest = Color(0xFF386B55)
-private val Palette = listOf(0xFF386B55, 0xFF5879A8, 0xFFB47B4D, 0xFF9270A8, 0xFFB96868, 0xFF4F9290)
+private val Palette = listOf(0xFF386B55, 0xFF5879A8, 0xFFB47B4D, 0xFF9270A8, 0xFFB96868, 0xFF4F9290).map { it.toInt() }
 
 class MainActivity : ComponentActivity() {
     private val dao by lazy { CocheDatabase.get(this).dao() }
@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CocheApp(dao: CocheDao) {
     val lists by dao.activeLists().collectAsStateWithLifecycle(emptyList())
