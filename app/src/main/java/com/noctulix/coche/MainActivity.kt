@@ -95,6 +95,8 @@ private fun CocheApp(dao: CocheDao) {
         ) { padding ->
             when {
                 current != null -> ListDetail(current, tasks.filter { it.listId == current.id }, filter,
+                    onEditList = { editingList = current; listDialog = true },
+                    onArchiveList = { scope.launch { dao.updateList(current.copy(archived = true)) }; selected = null },
                     onFilter = { filter = it }, onToggle = { item -> scope.launch { dao.updateTask(item.copy(done = !item.done, completedAt = if (!item.done) System.currentTimeMillis() else 0)) } },
                     onEdit = { editingTask = it; taskDialog = true },
                     onMove = { item, delta ->
@@ -180,12 +182,18 @@ private fun HomeScreen(lists: List<Checklist>, tasks: List<TaskItem>, onOpen: (C
 }
 
 @Composable
-private fun ListDetail(list: Checklist, tasks: List<TaskItem>, filter: Int, onFilter: (Int) -> Unit, onToggle: (TaskItem) -> Unit, onEdit: (TaskItem) -> Unit, onMove: (TaskItem, Int) -> Unit, modifier: Modifier = Modifier) {
+private fun ListDetail(list: Checklist, tasks: List<TaskItem>, filter: Int, onEditList: () -> Unit, onArchiveList: () -> Unit, onFilter: (Int) -> Unit, onToggle: (TaskItem) -> Unit, onEdit: (TaskItem) -> Unit, onMove: (TaskItem, Int) -> Unit, modifier: Modifier = Modifier) {
     val visible = tasks.filter { when (filter) { 1 -> !it.done; 2 -> it.done; else -> true } }
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(12.dp))
-        Text("MA LISTE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Text(list.name, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("MA LISTE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(list.name, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            }
+            IconButton(onClick = onEditList) { Icon(Icons.Default.Edit, "Modifier la liste") }
+            IconButton(onClick = onArchiveList) { Icon(Icons.Default.Archive, "Archiver la liste") }
+        }
         if (list.description.isNotBlank()) Text(list.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val done = tasks.count { it.done }
         Text("$done tâche(s) terminée(s) sur ${tasks.size}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
@@ -307,6 +315,7 @@ private fun ListEditor(existing: Checklist?, onDismiss: () -> Unit, onSave: (Str
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskEditor(existing: TaskItem?, onDismiss: () -> Unit, onSave: (String, String, String, Int) -> Unit, onDelete: (() -> Unit)?) {
     var title by remember { mutableStateOf(existing?.title ?: "") }
