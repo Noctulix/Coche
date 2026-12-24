@@ -58,6 +58,7 @@ private fun CocheApp(dao: CocheDao) {
     var editingList by remember { mutableStateOf<Checklist?>(null) }
     var editingTask by remember { mutableStateOf<TaskItem?>(null) }
     var confirmDelete by remember { mutableStateOf<Checklist?>(null) }
+    var confirmTaskDelete by remember { mutableStateOf<TaskItem?>(null) }
     val scope = rememberCoroutineScope()
     val current = lists.firstOrNull { it.id == selected }
     val colors = MaterialTheme.colorScheme
@@ -97,6 +98,7 @@ private fun CocheApp(dao: CocheDao) {
                 current != null -> ListDetail(current, tasks.filter { it.listId == current.id }, filter,
                     onEditList = { editingList = current; listDialog = true },
                     onArchiveList = { scope.launch { dao.updateList(current.copy(archived = true)) }; selected = null },
+                    onDeleteList = { confirmDelete = current },
                     onFilter = { filter = it }, onToggle = { item -> scope.launch { dao.updateTask(item.copy(done = !item.done, completedAt = if (!item.done) System.currentTimeMillis() else 0)) } },
                     onEdit = { editingTask = it; taskDialog = true },
                     onMove = { item, delta ->
@@ -129,7 +131,13 @@ private fun CocheApp(dao: CocheDao) {
             else dao.updateTask(editingTask!!.copy(title = title, note = note, dueDate = date, priority = priority))
         }
         taskDialog = false
-    }, onDelete = if (editingTask != null) ({ scope.launch { dao.deleteTask(editingTask!!) }; taskDialog = false }) else null)
+    }, onDelete = if (editingTask != null) ({ confirmTaskDelete = editingTask; taskDialog = false }) else null)
+    confirmTaskDelete?.let { target ->
+        AlertDialog(onDismissRequest = { confirmTaskDelete = null }, title = { Text("Supprimer cette tâche ?") },
+            text = { Text("« ${target.title} » sera supprimée définitivement.") },
+            confirmButton = { TextButton(onClick = { scope.launch { dao.deleteTask(target) }; confirmTaskDelete = null }) { Text("Supprimer") } },
+            dismissButton = { TextButton(onClick = { confirmTaskDelete = null }) { Text("Annuler") } })
+    }
     confirmDelete?.let { target ->
         AlertDialog(onDismissRequest = { confirmDelete = null }, title = { Text("Supprimer cette liste ?") }, text = { Text("Toutes les tâches de « ${target.name} » seront également supprimées.") },
             confirmButton = { TextButton(onClick = { scope.launch { dao.deleteList(target) }; confirmDelete = null }) { Text("Supprimer") } },
@@ -182,7 +190,7 @@ private fun HomeScreen(lists: List<Checklist>, tasks: List<TaskItem>, onOpen: (C
 }
 
 @Composable
-private fun ListDetail(list: Checklist, tasks: List<TaskItem>, filter: Int, onEditList: () -> Unit, onArchiveList: () -> Unit, onFilter: (Int) -> Unit, onToggle: (TaskItem) -> Unit, onEdit: (TaskItem) -> Unit, onMove: (TaskItem, Int) -> Unit, modifier: Modifier = Modifier) {
+private fun ListDetail(list: Checklist, tasks: List<TaskItem>, filter: Int, onEditList: () -> Unit, onArchiveList: () -> Unit, onDeleteList: () -> Unit, onFilter: (Int) -> Unit, onToggle: (TaskItem) -> Unit, onEdit: (TaskItem) -> Unit, onMove: (TaskItem, Int) -> Unit, modifier: Modifier = Modifier) {
     val visible = tasks.filter { when (filter) { 1 -> !it.done; 2 -> it.done; else -> true } }
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(12.dp))
@@ -193,6 +201,7 @@ private fun ListDetail(list: Checklist, tasks: List<TaskItem>, filter: Int, onEd
             }
             IconButton(onClick = onEditList) { Icon(Icons.Default.Edit, "Modifier la liste") }
             IconButton(onClick = onArchiveList) { Icon(Icons.Default.Archive, "Archiver la liste") }
+            IconButton(onClick = onDeleteList) { Icon(Icons.Default.DeleteOutline, "Supprimer la liste") }
         }
         if (list.description.isNotBlank()) Text(list.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val done = tasks.count { it.done }
